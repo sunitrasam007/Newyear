@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold)}
 </style>
 </head>
 <body>
-<canvas id="fx" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>ndex.html
 <section class="sheet" id="p1">
   <h1>🎆 A note is waiting for you</h1>
   <label for="name">Your name</label>
