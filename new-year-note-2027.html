@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your New Year note for 2027</title>
+<meta name="claude:search" content="An animated New Year 2027 greeting. A visitor enters a name and a captcha, watches a note being handwritten on ruled paper, then sees firecrackers and fireworks.">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#101a3d;--paper:#fffbe8;--ink:#1c2f8f;--rule:#b9cdf0;--red:#e0314b;--gold:#ffc247;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--sky)}
+body{font-family:Kalam,cursive;color:var(--ink);display:flex;justify-content:center;align-items:safe center;min-height:100%;height:auto}
+*{box-sizing:border-box}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.sheet{width:min(92%,420px);margin:40px 0;background:var(--paper);border-radius:6px;padding:24px;box-shadow:0 12px 40px #0008;animation:drop .8s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drop{from{transform:translateY(-60px) rotate(-6deg);opacity:0}}
+[hidden]{display:none!important}
+h1{margin:0 0 12px;font-size:1.8rem;text-align:center}
+label{display:block;margin-top:12px;font-size:1.1rem}
+input,button{font:inherit;width:100%;padding:8px 12px;border-radius:8px;border:2px solid var(--rule);background:#fff;color:var(--ink)}
+button{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;margin-top:14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold)}
+.row{display:flex;gap:8px;margin:6px 0}
+#cap{border:2px dashed var(--rule);border-radius:8px;flex:1;min-width:0;height:56px}
+#new{width:56px;margin:0}
+#err{color:var(--red);min-height:1.6em;margin:6px 0 0}
+#note{background:repeating-linear-gradient(var(--paper) 0 35px,var(--rule) 35px 36px);font-size:1.25rem;line-height:36px;white-space:pre-wrap;padding:0 8px 36px 12px;overflow-wrap:anywhere}
+#pen{display:inline-block;width:0;white-space:nowrap;animation:jig .25s infinite alternate}
+@keyframes jig{to{transform:translate(2px,-3px) rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){.sheet,#pen{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<section class="sheet" id="p1">
+  <h1>🎆 A note is waiting for you</h1>
+  <label for="name">Your name</label>
+  <input id="name" maxlength="30" autocomplete="name">
+  <label for="code">Type the numbers you see</label>
+  <div class="row"><canvas id="cap" width="220" height="56" role="img" aria-label="Captcha numbers"></canvas><button type="button" id="new" aria-label="New captcha">↻</button></div>
+  <input id="code" inputmode="numeric" maxlength="5">
+  <div id="err" role="alert"></div>
+  <button id="go">Open my note</button>
+</section>
+<section class="sheet" id="p2" hidden>
+  <div id="note" aria-live="off"><span id="txt"></span><span id="pen" aria-hidden="true">✍️</span></div>
+</section>
+<script>
+const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=n=>Math.random()*n;
+let answer='',timers=[];
+function captcha(){
+  answer=String(10000+rnd(90000)|0);
+  const g=$('cap').getContext('2d');g.clearRect(0,0,220,56);
+  for(let i=0;i<7;i++){g.strokeStyle='hsl('+rnd(360)+' 60% 65%)';g.beginPath();g.moveTo(rnd(220),rnd(56));g.lineTo(rnd(220),rnd(56));g.stroke()}
+  g.font='bold 32px Kalam, cursive';g.fillStyle='#1c2f8f';g.textBaseline='middle';
+  [...answer].forEach((d,i)=>{g.save();g.translate(28+i*38,28);g.rotate(rnd(.6)-.3);g.fillText(d,0,0);g.restore()});
+  $('code').value='';
+}
+$('new').onclick=captcha;captcha();document.fonts.ready.then(captcha);
+function write(name){
+  const text='Dear '+name+',\n\nHappy New Year 2027! 🎉\n\nMay this year fill your home with joy, good health and success. May every dream you carry take one big step forward.\n\nनववर्षाच्या हार्दिक शुभेच्छा!\n\nWith warm wishes ❤️\nSunit';
+  const chars=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('mr').segment(text)].map(s=>s.segment):[...text];
+  let i=0;$('txt').textContent='';$('pen').hidden=false;
+  (function step(){
+    const ch=chars[i++];$('txt').textContent+=ch;
+    $('pen').scrollIntoView({block:'nearest'});
+    if(i<chars.length)timers.push(setTimeout(step,ch==='\n'?250:/[.!,]/.test(ch)?300:70));
+    else{$('pen').hidden=true;crackers()}
+  })();
+}
+function go(){
+  const name=$('name').value.trim();
+  if(!name){$('err').textContent='Please enter your name.';return}
+  if($('code').value.trim()!==answer){$('err').textContent='Numbers did not match. Try these new ones.';captcha();return}
+  $('err').textContent='';$('p1').hidden=true;$('p2').hidden=false;write(name);
+}
+$('go').onclick=go;
+[$('name'),$('code')].forEach(e=>e.onkeydown=k=>{if(k.key==='Enter')go()});
+const fx=$('fx'),x=fx.getContext('2d');let bits=[],run=false;
+function size(){fx.width=fx.clientWidth;fx.height=fx.clientHeight}addEventListener('resize',size);size();
+function burst(cx,cy,n,speed){
+  const col=['#ffc247','#ff4f7b','#3fd6c4','#ff8a2b','#fff'][rnd(5)|0];
+  for(let i=0;i<n;i++){const a=rnd(6.283),s=1+rnd(speed);bits.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:40+rnd(40),col})}
+  if(!run){run=true;tick()}
+}
+function tick(){
+  x.clearRect(0,0,fx.width,fx.height);
+  bits=bits.filter(b=>--b.life>0);
+  for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.06;b.vx*=.98;x.globalAlpha=Math.min(1,b.life/40);x.fillStyle=b.col;x.fillRect(b.x,b.y,4,4)}
+  x.globalAlpha=1;run=bits.length>0;if(run)requestAnimationFrame(tick);
+}
+function crackers(){
+  if(calm)return;
+  for(let i=0;i<16;i++)timers.push(setTimeout(()=>burst(i%2?fx.width-20:20,fx.height-30-i*fx.height/20,18,3),i*130));
+  for(let i=0;i<9;i++)timers.push(setTimeout(()=>burst(40+rnd(fx.width-80),40+rnd(fx.height*.5),80,5),1200+i*450));
+}
+</script>
+</body>
+</html>
